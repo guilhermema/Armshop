@@ -1,0 +1,34 @@
+/* Estilos Customizados para a ArmShop */
+
+/* Ajustes de rolagem suave e seleção */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Efeito de brilho subtil para cards e botões de destaque */
+.fighter-glow {
+    box-shadow: 0 0 25px rgba(220, 38, 38, 0.15);
+}
+
+/* Transições suaves para imagens de cards */
+img {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Customização da barra de rolagem (Dark Theme) */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}

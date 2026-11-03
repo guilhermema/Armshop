@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArmShop - Artigos de Luta e Artes Marciais</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0a0a0a',
+                        cardbg: '#141414',
+                        accentred: '#dc2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-darkbg text-zinc-100 font-sans antialiased selection:bg-red-600 selection:text-white overflow-x-hidden">
+
+    <!-- Top Bar -->
+    <div class="bg-zinc-950 text-zinc-400 text-xs py-2 text-center border-b border-zinc-900 px-2">
+        <span>🔥 FRETE FIXO PARA TODO O ESTADO • DISCIPLINA NO SANGUE, ATITUDE SEM LIMITE 🔥</span>
+    </div>
+
+    <!-- Header / Navbar Totalmente Responsiva -->
+    <header class="sticky top-0 z-50 bg-darkbg/95 backdrop-blur border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 h-28 md:h-32 flex items-center justify-between gap-4">
+            
+            <!-- Logo Maior e Proporcional -->
+            <a href="/" class="flex items-center py-2 shrink-0">
+                <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop Logo" class="h-24 md:h-32 w-auto object-contain">
+            </a>
+
+            <!-- Menu Navegação (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold uppercase tracking-wider">
+                <a href="#lancamentos" class="hover:text-red-500 transition">Lançamentos</a>
+                <a href="#categorias" class="hover:text-red-500 transition">Compre por Esporte</a>
+                <a href="#catalogo" class="hover:text-red-500 transition">Catálogo</a>
+                <a href="#eventos" class="hover:text-red-500 transition">Eventos & Notícias</a>
+            </nav>
+
+            <!-- Ícones / Carrinho e Botão Mobile -->
+            <div class="flex items-center gap-4">
+                <button onclick="focarBusca()" class="text-zinc-300 hover:text-white transition cursor-pointer bg-transparent border-none p-2">
+                    <i class="fa-solid fa-search text-lg"></i>
+                </button>
+                <a href="/carrinho" class="relative text-zinc-300 hover:text-white transition flex items-center gap-2 bg-zinc-900 px-4 py-2 rounded-lg border border-zinc-800 shrink-0">
+                    <i class="fa-solid fa-cart-shopping text-red-500"></i>
+                    <span id="cart-counter" class="text-xs font-bold">0</span>
+                </a>
+                <!-- Botão Menu Hamburguer (Mobile) -->
+                <button onclick="toggleMenuMobile()" class="lg:hidden text-zinc-300 hover:text-white transition p-2 text-xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-zinc-950 border-b border-zinc-800 px-4 py-6 space-y-4">
+            <a href="#lancamentos" onclick="toggleMenuMobile()" class="block text-sm font-semibold uppercase tracking-wider hover:text-red-500">Lançamentos</a>
+            <a href="#categorias" onclick="toggleMenuMobile()" class="block text-sm font-semibold uppercase tracking-wider hover:text-red-500">Compre por Esporte</a>
+            <a href="#catalogo" onclick="toggleMenuMobile()" class="block text-sm font-semibold uppercase tracking-wider hover:text-red-500">Catálogo</a>
+            <a href="#eventos" onclick="toggleMenuMobile()" class="block text-sm font-semibold uppercase tracking-wider hover:text-red-500">Eventos & Notícias</a>
+        </div>
+    </header>
+
+    <!-- Dobra 1: Hero Principal -->
+    <section class="relative bg-zinc-950 overflow-hidden border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 items-center min-h-[500px] px-4 py-12 gap-8">
+            <div class="space-y-6 z-10">
+                <span class="bg-red-600/10 text-red-500 border border-red-600/20 text-xs font-bold px-3 py-1 uppercase tracking-widest rounded">Equipamentos de Elite</span>
+                <h1 class="text-4xl lg:text-6xl font-black italic tracking-tight uppercase leading-none">
+                    Fighter DNA <br><span class="text-red-600">Atitude Sem Limite</span>
+                </h1>
+                <p class="text-zinc-400 text-sm lg:text-base max-w-lg">
+                    Vestimos quem vive o tatame, o ringue e a grade. Equipamentos testados por atletas profissionais para garantir máxima performance e durabilidade.
+                </p>
+                <div class="flex items-center gap-4 pt-2">
+                    <a href="#catalogo" class="bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider px-8 py-3.5 rounded transition text-sm">
+                        Comprar Agora
+                    </a>
+                </div>
+            </div>
+            <div class="relative flex justify-center mt-4 lg:mt-0">
+                <div class="w-full max-w-md h-[350px] md:h-[400px] bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl relative flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=1000&auto=format&fit=crop" alt="Lutador ArmShop" class="w-full h-full object-cover opacity-80 hover:opacity-100 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-widest">Team ArmShop</span>
+                            <h3 class="text-lg font-bold uppercase italic text-white">Preparação para Competição</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dobra 2: Carrossel de Lançamentos Ajustado e Sem Cortes -->
+    <section id="lancamentos" class="py-16 bg-zinc-900/50 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold text-red-500 uppercase tracking-widest">Novidades Exclusivas</span>
+                <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider mt-1">Lançamentos da Semana</h2>
+            </div>
+
+            <!-- Container do Carrossel -->
+            <div class="relative max-w-5xl mx-auto overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+                <div id="carousel-track" class="flex transition-transform duration-500 ease-in-out">
+                    
+                    <!-- Slide 1 -->
+                    <a href="#catalogo" class="min-w-full relative block bg-black cursor-pointer group">
+                        <img src="{{ url_for('static', filename='uploads/banner1.jpg') }}" class="w-full h-auto max-h-[500px] object-contain mx-auto group-hover:opacity-95 transition">
+                    </a>
+
+                    <!-- Slide 2 -->
+                    <a href="#catalogo" class="min-w-full relative block bg-black cursor-pointer group">
+                        <img src="{{ url_for('static', filename='uploads/banner2.jpg') }}" class="w-full h-auto max-h-[500px] object-contain mx-auto group-hover:opacity-95 transition">
+                    </a>
+
+                    <!-- Slide 3 -->
+                    <a href="#catalogo" class="min-w-full relative block bg-black cursor-pointer group">
+                        <img src="{{ url_for('static', filename='uploads/banner3.jpg') }}" class="w-full h-auto max-h-[500px] object-contain mx-auto group-hover:opacity-95 transition">
+                    </a>
+
+                </div>
+
+                <!-- Botões de Navegação do Carrossel -->
+                <button onclick="event.preventDefault(); mudarSlide(-1);" class="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition border border-zinc-700 cursor-pointer z-20">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button onclick="event.preventDefault(); mudarSlide(1);" class="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition border border-zinc-700 cursor-pointer z-20">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sessão: Compre por Esporte -->
+    <section id="categorias" class="py-16 max-w-7xl mx-auto px-4">
+        <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider text-center mb-10">Compre por Esporte</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div onclick="filtrarCategoria('Jiu-Jitsu')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="https://images.unsplash.com/photo-1564419320461-687088b221ad?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
+                    <h3 class="text-xl font-bold uppercase italic text-white">Jiu-Jitsu</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Kimonos, Faixas e Rash Guards</p>
+                </div>
+            </div>
+            <div onclick="filtrarCategoria('MMA')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="https://images.unsplash.com/photo-1517649763962-0c6232660102?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
+                    <h3 class="text-xl font-bold uppercase italic text-white">MMA</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Bermudas Vale-Tudo e Luvas</p>
+                </div>
+            </div>
+            <div onclick="filtrarCategoria('Boxe')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
+                    <h3 class="text-xl font-bold uppercase italic text-white">Boxe & Muay Thai</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Luvas de Boxe e Caneleiras</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sessão: Catálogo de Produtos -->
+    <section id="catalogo" class="py-16 bg-zinc-950 border-t border-zinc-900">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between mb-10 gap-4">
+                <div>
+                    <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider">Catálogo de Produtos</h2>
+                    <p class="text-xs text-zinc-400 mt-1">Explore os equipamentos oficiais da ArmShop</p>
+                </div>
+                <div class="w-full md:w-80 relative">
+                    <input type="text" id="input-busca" placeholder="Buscar produto..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+            <div id="produtos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Sessão: Eventos e Notícias de Luta -->
+    <section id="eventos" class="py-16 max-w-7xl mx-auto px-4 border-t border-zinc-900">
+        <div class="mb-10 text-center">
+            <span class="text-xs font-bold text-red-500 uppercase tracking-widest">Agenda & Notícias</span>
+            <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider mt-1">Próximos Eventos de Luta</h2>
+            <p class="text-xs text-zinc-400 mt-1">Acompanhe os cards e novidades do mundo das artes marciais</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Evento 1 -->
+            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
+                <div class="h-48 bg-zinc-900 relative">
+                    <img src="https://images.unsplash.com/photo-1517649763962-0c6232660102?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+                    <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">10 Out 2026</span>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <span class="text-xs text-zinc-500 mb-1">São Paulo • SP</span>
+                    <h3 class="text-lg font-bold uppercase italic text-white mb-2">Underground MMA Championship</h3>
+                    <p class="text-xs text-zinc-400 mb-6 flex-grow">Card principal com disputa de cinturão e superlutas de grappling.</p>
+                    <a href="https://soucompetidor.com.br" target="_blank" class="text-center bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase py-2.5 rounded transition">
+                        Ver Card Oficial <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+            <!-- Evento 2 -->
+            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
+                <div class="h-48 bg-zinc-900 relative">
+                    <img src="https://images.unsplash.com/photo-1564419320461-687088b221ad?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+                    <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">24 Nov 2026</span>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <span class="text-xs text-zinc-500 mb-1">Florianópolis • SC</span>
+                    <h3 class="text-lg font-bold uppercase italic text-white mb-2">Campeonato Sul-Brasileiro de Jiu-Jitsu</h3>
+                    <p class="text-xs text-zinc-400 mb-6 flex-grow">Inscrições abertas para todas as faixas e categorias de peso.</p>
+                    <a href="https://smoothcomp.com" target="_blank" class="text-center bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase py-2.5 rounded transition">
+                        Ver Card Oficial <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+            <!-- Evento 3 -->
+            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
+                <div class="h-48 bg-zinc-900 relative">
+                    <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+                    <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">12 Dez 2026</span>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <span class="text-xs text-zinc-500 mb-1">Curitiba • PR</span>
+                    <h3 class="text-lg font-bold uppercase italic text-white mb-2">Blitz Fight Night Pro</h3>
+                    <p class="text-xs text-zinc-400 mb-6 flex-grow">No-Gi superfights e torneio eliminatório peso-pesado.</p>
+                    <a href="https://smoothcomp.com" target="_blank" class="text-center bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase py-2.5 rounded transition">
+                        Ver Card Oficial <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-zinc-950 border-t border-zinc-900 py-16 text-zinc-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-6 text-center">
+            
+            <div class="flex items-center justify-center mb-2">
+                <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="Logo ArmShop" class="h-38 md:h-46 w-auto object-contain">
+            </div>
+            
+            <p class="max-w-md text-white text-sm">
+                Vestimos quem vive o tatame, o ringue e a grade. Equipamentos de alta performance para atletas e entusiastas de artes marciais.
+            </p>
+            <p>&copy; 2026 ArmShop • Todos os direitos reservados. Projeto Acadêmico ADS IFC.</p>
+            <div class="flex gap-6 text-lg">
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function focarBusca() {
+            const inputBusca = document.getElementById('input-busca');
+            if (inputBusca) {
+                inputBusca.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                inputBusca.focus();
+            }
+        }
+
+        // Função para alternar o menu mobile com JavaScript
+        function toggleMenuMobile() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        // Lógica do Carrossel de Lançamentos corrigida
+        let indiceAtual = 0;
+        const totalSlides = 3;
+
+        function mudarSlide(direcao) {
+            const track = document.getElementById('carousel-track');
+            indiceAtual = (indiceAtual + direcao + totalSlides) % totalSlides;
+            track.style.transform = `translateX(-${indiceAtual * 100}%)`;
+        }
+
+        // Passagem automática a cada 5 segundos
+        setInterval(() => {
+            mudarSlide(1);
+        }, 5000);
+    </script>
+</body>
+</html>

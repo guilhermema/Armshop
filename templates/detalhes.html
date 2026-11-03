@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ produto.nome }} - ArmShop</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0a0a0a',
+                        cardbg: '#141414',
+                        accentred: '#dc2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-darkbg text-zinc-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-darkbg/95 backdrop-blur border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 h-28 flex items-center justify-between">
+            <a href="/" class="flex items-center py-2 shrink-0">
+                <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop Logo" class="h-24 md:h-28 w-auto object-contain">
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-zinc-400 hover:text-white transition text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar ao Catálogo
+                </a>
+                <a href="/carrinho" class="relative text-zinc-300 hover:text-white transition flex items-center gap-2 bg-zinc-900 px-4 py-2 rounded-lg border border-zinc-800">
+                    <i class="fa-solid fa-cart-shopping text-red-500"></i>
+                    <span id="cart-counter" class="text-xs font-bold">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal de Detalhes -->
+    <main class="max-w-7xl mx-auto px-4 py-12 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            
+            <!-- Coluna de Imagens (Galeria Dinâmica sem erros no linter) -->
+            <div class="space-y-4">
+                <div class="w-full h-[400px] md:h-[500px] bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center p-4">
+                    {% if produto.imagem %}
+                    <img id="imagem-principal" src="{{ url_for('static', filename='uploads/' + produto.imagem) }}" alt="{{ produto.nome }}" class="w-full h-full object-contain transition duration-300">
+                    {% endif %}
+                </div>
+
+                <div class="flex gap-4 justify-center">
+                    {% if produto.imagem %}
+                    <button type="button" class="miniatura-btn w-20 h-20 rounded-lg overflow-hidden border-2 border-red-600 bg-zinc-900 focus:outline-none cursor-pointer" data-img="{{ url_for('static', filename='uploads/' + produto.imagem) }}">
+                        <img src="{{ url_for('static', filename='uploads/' + produto.imagem) }}" class="w-full h-full object-cover">
+                    </button>
+                    {% endif %}
+                    {% if produto.imagem2 %}
+                    <button type="button" class="miniatura-btn w-20 h-20 rounded-lg overflow-hidden border-2 border-transparent hover:border-zinc-500 bg-zinc-900 focus:outline-none cursor-pointer" data-img="{{ url_for('static', filename='uploads/' + produto.imagem2) }}">
+                        <img src="{{ url_for('static', filename='uploads/' + produto.imagem2) }}" class="w-full h-full object-cover">
+                    </button>
+                    {% endif %}
+                    {% if produto.imagem3 %}
+                    <button type="button" class="miniatura-btn w-20 h-20 rounded-lg overflow-hidden border-2 border-transparent hover:border-zinc-500 bg-zinc-900 focus:outline-none cursor-pointer" data-img="{{ url_for('static', filename='uploads/' + produto.imagem3) }}">
+                        <img src="{{ url_for('static', filename='uploads/' + produto.imagem3) }}" class="w-full h-full object-cover">
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Coluna de Informações e Compra -->
+            <div class="space-y-6">
+                <div>
+                    <span class="bg-red-600/10 text-red-500 border border-red-600/20 text-xs font-bold px-3 py-1 uppercase tracking-widest rounded">
+                        {{ produto.categoria }}
+                    </span>
+                    <h1 class="text-3xl lg:text-4xl font-black italic tracking-tight uppercase mt-3 text-white">
+                        {{ produto.nome }}
+                    </h1>
+                    <p class="text-2xl font-bold text-red-500 mt-2">
+                        R$ {{ "%.2f"|format(produto.preco) }}
+                    </p>
+                </div>
+
+                <div class="border-t border-zinc-800 pt-6">
+                    <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Descrição do Equipamento</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        {{ produto.descricao }}
+                    </p>
+                </div>
+
+                <!-- SELETOR DE TAMANHO -->
+                {% if produto.categoria in ['Jiu-Jitsu', 'MMA', 'Boxe'] or 'Kimono' in produto.nome or 'Rash Guard' in produto.nome or 'Bermuda' in produto.nome or 'Shorts' in produto.nome or 'Joelheira' in produto.nome %}
+                <div class="border-t border-zinc-800 pt-6">
+                    <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Escolha o Tamanho</label>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="selecionarTamanho('P', this)" class="tamanho-btn px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-red-600 transition cursor-pointer">P</button>
+                        <button type="button" onclick="selecionarTamanho('M', this)" class="tamanho-btn px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-red-600 transition cursor-pointer">M</button>
+                        <button type="button" onclick="selecionarTamanho('G', this)" class="tamanho-btn px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-red-600 transition cursor-pointer">G</button>
+                        <button type="button" onclick="selecionarTamanho('GG', this)" class="tamanho-btn px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-red-600 transition cursor-pointer">GG</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- SELETOR DE COR (Faixas) -->
+                {% if 'Faixa' in produto.nome %}
+                <div class="border-t border-zinc-800 pt-6">
+                    <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Escolha a Cor da Faixa</label>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="selecionarCor('Branca', this)" class="cor-btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-bold uppercase transition cursor-pointer">Branca</button>
+                        <button type="button" onclick="selecionarCor('Azul', this)" class="cor-btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-bold uppercase transition cursor-pointer">Azul</button>
+                        <button type="button" onclick="selecionarCor('Roxa', this)" class="cor-btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-bold uppercase transition cursor-pointer">Roxa</button>
+                        <button type="button" onclick="selecionarCor('Marrom', this)" class="cor-btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-bold uppercase transition cursor-pointer">Marrom</button>
+                        <button type="button" onclick="selecionarCor('Preta', this)" class="cor-btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-bold uppercase transition cursor-pointer">Preta</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quantidade e Botão Adicionar -->
+                <div class="border-t border-zinc-800 pt-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Quantidade</label>
+                        <input type="number" id="quantidade" value="1" min="1" class="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-white text-center font-bold focus:outline-none focus:border-red-600">
+                    </div>
+
+                    <button data-id="{{ produto.id }}" id="btn-comprar" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-cart-shopping"></i> Adicionar ao Carrinho
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-zinc-950 border-t border-zinc-900 py-8 text-zinc-500 text-xs text-center">
+        <div class="flex flex-col items-center gap-2">
+            <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop Logo" class="h-16 w-auto object-contain">
+            <p>&copy; 2026 ArmShop • Todos os direitos reservados. Projeto Acadêmico ADS IFC.</p>
+        </div>
+    </footer>
+
+    <script>
+        atualizarContadorCarrinho();
+
+        const tamanhoObrigatorio = document.querySelector('.tamanho-btn') !== null;
+        let tamanhoSelecionado = tamanhoObrigatorio ? null : 'Único';
+        let corSelecionada = 'Padrão';
+
+        function atualizarContadorCarrinho() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+            const totalItens = carrinho.reduce((total, item) => total + (Number(item.quantidade) || 0), 0);
+            const contador = document.getElementById('cart-counter');
+            if (contador) {
+                contador.innerText = totalItens;
+            }
+        }
+
+        // Event listener limpo para as miniaturas (sem erros de sintaxe)
+        document.querySelectorAll('.miniatura-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const novaUrl = this.getAttribute('data-img');
+                document.getElementById('imagem-principal').src = novaUrl;
+
+                // Gerencia as bordas ativas das miniaturas
+                document.querySelectorAll('.miniatura-btn').forEach(b => {
+                    b.classList.remove('border-red-600');
+                    b.classList.add('border-transparent');
+                });
+                this.classList.remove('border-transparent');
+                this.classList.add('border-red-600');
+            });
+        });
+
+        function selecionarTamanho(tamanho, elemento) {
+            tamanhoSelecionado = tamanho;
+            document.querySelectorAll('.tamanho-btn').forEach(btn => {
+                btn.classList.remove('border-red-600', 'bg-red-600/20', 'text-red-500');
+            });
+            elemento.classList.add('border-red-600', 'bg-red-600/20', 'text-red-500');
+        }
+
+        function selecionarCor(cor, elemento) {
+            corSelecionada = cor;
+            document.querySelectorAll('.cor-btn').forEach(btn => {
+                btn.classList.remove('border-red-600', 'bg-red-600/20', 'text-red-500');
+            });
+            elemento.classList.add('border-red-600', 'bg-red-600/20', 'text-red-500');
+        }
+
+        document.getElementById('btn-comprar').addEventListener('click', function() {
+            if (tamanhoObrigatorio && !tamanhoSelecionado) {
+                alert('Selecione um tamanho antes de adicionar o produto ao carrinho.');
+                return;
+            }
+
+            const produtoId = Number(this.getAttribute('data-id'));
+            const quantidade = Math.max(1, Number.parseInt(document.getElementById('quantidade').value, 10) || 1);
+            let carrinho = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+            const itemExistente = carrinho.find(item =>
+                item.produto_id === produtoId &&
+                (item.tamanho || 'Único') === tamanhoSelecionado &&
+                (item.cor || 'Padrão') === corSelecionada
+            );
+
+            if (itemExistente) {
+                itemExistente.quantidade += quantidade;
+            } else {
+                carrinho.push({
+                    produto_id: produtoId,
+                    quantidade,
+                    tamanho: tamanhoSelecionado,
+                    cor: corSelecionada
+                });
+            }
+
+            localStorage.setItem('carrinho_armshop', JSON.stringify(carrinho));
+            alert('Produto adicionado ao carrinho.');
+            window.location.href = '/carrinho';
+        });
+    </script>
+</body>
+</html>
