@@ -5,6 +5,155 @@ html {
     scroll-behavior: smooth;
 }
 
+body {
+    background-image:
+        radial-gradient(circle at 85% 0%, rgba(220, 38, 38, 0.12), transparent 28rem),
+        linear-gradient(180deg, #0a0a0a 0%, #111113 100%);
+}
+
+.site-header {
+    background: rgba(10, 10, 10, 0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(63, 63, 70, 0.65);
+}
+
+.eyebrow {
+    color: #f87171;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.auth-shell {
+    background:
+        radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.2), transparent 28rem),
+        #09090b;
+}
+
+.auth-card,
+.premium-panel {
+    background: linear-gradient(145deg, rgba(24, 24, 27, 0.96), rgba(15, 15, 17, 0.96));
+    border: 1px solid rgba(82, 82, 91, 0.55);
+    border-radius: 1.25rem;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.38);
+    padding: 2rem;
+}
+
+.field-label {
+    display: block;
+    color: #a1a1aa;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.field-input {
+    display: block;
+    width: 100%;
+    margin-top: 0.45rem;
+    border: 1px solid #3f3f46;
+    border-radius: 0.65rem;
+    background: #09090b;
+    color: #fafafa;
+    padding: 0.8rem 0.9rem;
+    outline: none;
+}
+
+.field-input:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.primary-button,
+.secondary-button {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.75rem;
+    justify-content: center;
+    border-radius: 0.65rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 0.9rem 1.2rem;
+    text-transform: uppercase;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.primary-button {
+    background: #dc2626;
+    color: white;
+}
+
+.primary-button:hover {
+    background: #ef4444;
+    transform: translateY(-1px);
+}
+
+.secondary-button {
+    border: 1px solid #52525b;
+    color: #e4e4e7;
+}
+
+.secondary-button:hover {
+    border-color: #ef4444;
+    color: white;
+}
+
+.step-badge {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.16);
+    color: #f87171;
+    font-size: 0.7rem;
+    font-weight: 900;
+}
+
+.payment-choice {
+    border: 1px solid #3f3f46;
+    border-radius: 0.7rem;
+    color: #d4d4d8;
+    padding: 0.9rem;
+    text-align: left;
+}
+
+.payment-choice small {
+    color: #71717a;
+    display: block;
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+}
+
+.payment-choice.active {
+    border-color: #ef4444;
+    background: rgba(220, 38, 38, 0.12);
+    color: #fff;
+}
+
+.notice-box {
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 0.8rem;
+    background: rgba(127, 29, 29, 0.12);
+    padding: 1rem;
+}
+
+.prose-arm h2 {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 2rem 0 0.6rem;
+}
+
+.prose-arm p {
+    color: #a1a1aa;
+    line-height: 1.75;
+}
+
 /* Efeito de brilho subtil para cards e botões de destaque */
 .fighter-glow {
     box-shadow: 0 0 25px rgba(220, 38, 38, 0.15);

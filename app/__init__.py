@@ -17,6 +17,7 @@ def create_app():
     # Configuração do Banco de Dados SQLite
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(root_dir, 'armshop.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['SECRET_KEY'] = os.environ.get('ARMSHOP_SECRET_KEY', 'armshop-chave-local')
     
     # Configuração da pasta de uploads locais de imagens
     app.config['UPLOAD_FOLDER'] = os.path.join(root_dir, 'static/uploads')
@@ -28,12 +29,17 @@ def create_app():
         # Importa os models e rotas
         from app.models.produto import Produto
         from app.models.pedido import Pedido, ItemPedido
+        from app.models.usuario import Usuario
         
         from app.routes.produto_routes import produto_bp
         from app.routes.pedido_routes import pedido_bp
+        from app.routes.auth_routes import auth_bp
+        from app.routes.pagamento_routes import pagamento_bp
         
         app.register_blueprint(produto_bp)
         app.register_blueprint(pedido_bp)
+        app.register_blueprint(auth_bp)
+        app.register_blueprint(pagamento_bp)
         
         db.create_all()
 

@@ -81,32 +81,9 @@
                         </div>
                     </div>
 
-                    <!-- Formulário de Finalização (Cliente, CPF, Endereço, Pagamento) -->
-                    <form id="form-checkout" onsubmit="finalizarCompra(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">Nome Completo</label>
-                            <input type="text" id="nome" required class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">CPF (Validação obrigatória)</label>
-                            <input type="text" id="cpf" placeholder="000.000.000-00" required class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">Endereço de Entrega</label>
-                            <input type="text" id="endereco" required placeholder="Rua, Número, Bairro, Cidade - SC" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">Forma de Pagamento</label>
-                            <select id="pagamento" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-600">
-                                <option value="Pix">Pix</option>
-                                <option value="Cartao de Credito">Cartão de Crédito</option>
-                                <option value="Boleto Bancario">Boleto Bancário</option>
-                            </select>
-                        </div>
-                        <button type="submit" id="btn-finalizar" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider py-4 rounded-xl transition text-sm mt-4 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-check"></i> Finalizar Pedido
-                        </button>
-                    </form>
+                    <button type="button" id="btn-finalizar" onclick="irParaPagamento()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider py-4 rounded-xl transition text-sm mt-4 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> Finalizar Pedido
+                    </button>
                 </div>
             </div>
         </div>
@@ -266,6 +243,15 @@
             .catch(error => {
                 alert('Erro na validação: ' + error.message);
             });
+        }
+
+        function irParaPagamento() {
+            const carrinho = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+            if (carrinho.length === 0) {
+                alert('Adicione itens ao carrinho antes de continuar.');
+                return;
+            }
+            window.location.href = '/pagamento';
         }
     </script>
 </body>

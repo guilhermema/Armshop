@@ -31,6 +31,11 @@
                 <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop Logo" class="h-24 md:h-28 w-auto object-contain">
             </a>
             <div class="flex items-center gap-4">
+                {% if session.get('usuario_id') %}
+                <a href="/logout" class="hidden md:inline text-xs font-bold uppercase text-zinc-400 hover:text-white">Sair</a>
+                {% else %}
+                <a href="/login" class="hidden md:inline text-xs font-bold uppercase text-zinc-400 hover:text-white">Entrar</a>
+                {% endif %}
                 <a href="/" class="text-zinc-400 hover:text-white transition text-sm font-semibold flex items-center gap-2">
                     <i class="fa-solid fa-arrow-left"></i> Voltar ao Catálogo
                 </a>

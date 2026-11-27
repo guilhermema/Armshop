@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | ArmShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen bg-darkbg text-zinc-100 auth-shell">
+    <main class="min-h-screen grid place-items-center px-4 py-12">
+        <section class="auth-card w-full max-w-md">
+            <a href="/" class="block text-center mb-8"><img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop" class="h-24 w-auto mx-auto"></a>
+            <span class="eyebrow">Área do atleta</span>
+            <h1 class="text-3xl font-black italic uppercase mt-2">Entrar na conta</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="mt-4 rounded-lg border px-4 py-3 text-sm {{ 'border-red-500/40 text-red-300 bg-red-500/10' if category == 'error' else 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10' }}">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+            <form method="post" class="mt-8 space-y-4">
+                <input type="hidden" name="next" value="{{ next }}">
+                <label class="field-label">E-mail<input name="email" type="email" required autocomplete="email" class="field-input"></label>
+                <label class="field-label">Senha<input name="senha" type="password" required autocomplete="current-password" class="field-input"></label>
+                <button class="primary-button w-full">Entrar <span>→</span></button>
+            </form>
+            <p class="text-center text-sm text-zinc-400 mt-6">Ainda não tem conta? <a href="{{ url_for('auth_bp.cadastro') }}" class="text-red-400 hover:text-red-300">Criar cadastro</a></p>
+            <a href="{{ url_for('auth_bp.termos') }}" class="block text-center text-xs text-zinc-500 mt-6 hover:text-white">Termos de uso e privacidade</a>
+        </section>
+    </main>
+</body>
+</html>

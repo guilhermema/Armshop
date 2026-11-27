@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal, InvalidOperation
 from flask import Blueprint, request, jsonify, current_app
 from werkzeug.utils import secure_filename
 from app import db
@@ -44,35 +45,41 @@ def detalhe_produto(id):
 
 @produto_bp.route('/api/produtos/', methods=['POST'])
 def cadastrar_produto():
-    nome = request.form.get('nome')
-    descricao = request.form.get('descricao')
-    preco = request.form.get('preco')
+    nome = request.form.get('nome', '').strip()
+    descricao = request.form.get('descricao', '').strip()
+    categoria = request.form.get('categoria', '').strip()
+    preco = request.form.get('preco', '').strip()
     
-    if not nome or not preco or not descricao:
-        return jsonify({"erro": "Nome, descrição e preço são obrigatórios."}), 400
+    if not nome or not preco or not descricao or not categoria:
+        return jsonify({"erro": "Nome, descrição, categoria e preço são obrigatórios."}), 400
+
+    try:
+        preco_decimal = Decimal(preco)
+    except InvalidOperation:
+        return jsonify({"erro": "O preço deve ser um número válido."}), 400
+    if preco_decimal <= 0 or preco_decimal.as_tuple().exponent < -2:
+        return jsonify({"erro": "O preço deve ser positivo e ter no máximo duas casas decimais."}), 400
 
     imagens_caminhos = []
     
-    # Processa até 3 imagens enviadas
+    # O trabalho exige três imagens locais por produto.
     for i in range(1, 4):
         file_key = f'imagem{i}'
-        if file_key in request.files:
-            file = request.files[file_key]
-            if file and file.filename != '':
-                filename = secure_filename(file.filename)
-                file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-                file.save(file_path)
-                imagens_caminhos.append(filename) # Salva apenas o nome do arquivo para bater com a pasta static/uploads/
-            else:
-                imagens_caminhos.append(None)
-        else:
-            imagens_caminhos.append(None)
+        file = request.files.get(file_key)
+        if not file or not file.filename:
+            return jsonify({"erro": "As três imagens (imagem1, imagem2 e imagem3) são obrigatórias."}), 400
+        filename = secure_filename(file.filename)
+        if not filename:
+            return jsonify({"erro": f"Nome inválido para {file_key}."}), 400
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        file.save(file_path)
+        imagens_caminhos.append(filename)
 
-    # Criando o produto com o campo 'imagem' (sem o 1) para respeitar o seu padrão
     novo_produto = Produto(
         nome=nome,
         descricao=descricao,
-        preco=preco,
+        preco=preco_decimal,
+        categoria=categoria,
         imagem=imagens_caminhos[0],
         imagem2=imagens_caminhos[1],
         imagem3=imagens_caminhos[2]

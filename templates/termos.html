@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termos de uso | ArmShop</title>
+    <script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-darkbg text-zinc-100">
+    <main class="max-w-3xl mx-auto px-4 py-14">
+        <a href="/" class="block mb-10"><img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop" class="h-20 w-auto"></a>
+        <span class="eyebrow">Transparência e segurança</span><h1 class="text-4xl font-black italic uppercase mt-2">Termos de uso</h1>
+        <article class="prose-arm mt-10">
+            <h2>Projeto acadêmico</h2><p>O ArmShop é uma aplicação desenvolvida para fins educacionais. Os pagamentos apresentados no ambiente de demonstração não geram cobrança real.</p>
+            <h2>Conta e responsabilidade</h2><p>O usuário deve fornecer dados verdadeiros e manter sua senha em segurança. A conta pode ser encerrada pelo próprio usuário ou pelo responsável pelo projeto.</p>
+            <h2>Dados de pagamento</h2><p>Este protótipo não armazena números de cartão, códigos de segurança ou dados bancários. O PIX exibido é demonstrativo e não está conectado a uma conta bancária.</p>
+            <h2>Privacidade</h2><p>Os dados cadastrados são utilizados apenas para demonstrar autenticação, checkout e registro de pedidos no banco local do projeto.</p>
+        </article>
+        <a href="{{ url_for('auth_bp.cadastro') }}" class="primary-button inline-flex mt-10">Voltar ao cadastro</a>
+    </main>
+</body>
+</html>

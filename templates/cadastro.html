@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar conta | ArmShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen bg-darkbg text-zinc-100 auth-shell">
+    <main class="min-h-screen grid place-items-center px-4 py-12">
+        <section class="auth-card w-full max-w-lg">
+            <a href="/" class="block text-center mb-8"><img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop" class="h-24 w-auto mx-auto"></a>
+            <span class="eyebrow">Faça parte do time</span>
+            <h1 class="text-3xl font-black italic uppercase mt-2">Criar conta</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}<p class="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">{{ message }}</p>{% endfor %}
+            {% endwith %}
+            <form method="post" class="mt-8 space-y-4">
+                <label class="field-label">Nome completo<input name="nome" required autocomplete="name" class="field-input"></label>
+                <label class="field-label">E-mail<input name="email" type="email" required autocomplete="email" class="field-input"></label>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <label class="field-label">Senha<input name="senha" type="password" minlength="6" required autocomplete="new-password" class="field-input"></label>
+                    <label class="field-label">Confirmar senha<input name="confirmar_senha" type="password" minlength="6" required autocomplete="new-password" class="field-input"></label>
+                </div>
+                <label class="flex items-start gap-3 text-sm text-zinc-400 pt-2"><input type="checkbox" name="termos" required class="mt-1 accent-red-600"><span>Li e aceito os <a href="{{ url_for('auth_bp.termos') }}" target="_blank" class="text-red-400">termos de uso</a>.</span></label>
+                <button class="primary-button w-full">Criar minha conta <span>→</span></button>
+            </form>
+            <p class="text-center text-sm text-zinc-400 mt-6">Já tem conta? <a href="{{ url_for('auth_bp.login') }}" class="text-red-400 hover:text-red-300">Entrar</a></p>
+        </section>
+    </main>
+</body>
+</html>

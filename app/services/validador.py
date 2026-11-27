@@ -1,6 +1,8 @@
 import re
 
 def validar_cpf(cpf):
+    if not isinstance(cpf, str):
+        return False
     # Remove caracteres não numéricos
     cpf = re.sub(r'\D', '', cpf)
     

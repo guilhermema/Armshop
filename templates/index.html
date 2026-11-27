@@ -49,6 +49,11 @@
 
             <!-- Ícones / Carrinho e Botão Mobile -->
             <div class="flex items-center gap-4">
+                {% if session.get('usuario_id') %}
+                <a href="/logout" class="hidden md:inline text-xs font-bold uppercase text-zinc-400 hover:text-white">Sair</a>
+                {% else %}
+                <a href="/login" class="hidden md:inline text-xs font-bold uppercase text-zinc-400 hover:text-white">Entrar</a>
+                {% endif %}
                 <button onclick="focarBusca()" class="text-zinc-300 hover:text-white transition cursor-pointer bg-transparent border-none p-2">
                     <i class="fa-solid fa-search text-lg"></i>
                 </button>
@@ -147,22 +152,22 @@
     <section id="categorias" class="py-16 max-w-7xl mx-auto px-4">
         <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider text-center mb-10">Compre por Esporte</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div onclick="filtrarCategoria('Jiu-Jitsu')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
-                <img src="https://images.unsplash.com/photo-1564419320461-687088b221ad?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+            <div onclick="filtrarCategoria('Jiu-Jitsu')" class="group relative aspect-[2000/1294] rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="{{ url_for('static', filename='uploads/JIU-JITSU.png') }}" alt="Jiu-Jitsu" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
                     <h3 class="text-xl font-bold uppercase italic text-white">Jiu-Jitsu</h3>
                     <p class="text-xs text-zinc-400 mt-1">Kimonos, Faixas e Rash Guards</p>
                 </div>
             </div>
-            <div onclick="filtrarCategoria('MMA')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
-                <img src="https://images.unsplash.com/photo-1517649763962-0c6232660102?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+            <div onclick="filtrarCategoria('MMA')" class="group relative aspect-[2000/1294] rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="{{ url_for('static', filename='uploads/MMA.png') }}" alt="MMA" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
                     <h3 class="text-xl font-bold uppercase italic text-white">MMA</h3>
                     <p class="text-xs text-zinc-400 mt-1">Bermudas Vale-Tudo e Luvas</p>
                 </div>
             </div>
-            <div onclick="filtrarCategoria('Boxe')" class="group relative h-80 rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
-                <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
+            <div onclick="filtrarCategoria('Boxe')" class="group relative aspect-[2000/1294] rounded-xl overflow-hidden cursor-pointer border border-zinc-800 bg-zinc-900">
+                <img src="{{ url_for('static', filename='uploads/MUAI THAY.png') }}" alt="Muay Thai" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6">
                     <h3 class="text-xl font-bold uppercase italic text-white">Boxe & Muay Thai</h3>
                     <p class="text-xs text-zinc-400 mt-1">Luvas de Boxe e Caneleiras</p>
@@ -194,14 +199,14 @@
             <h2 class="text-2xl lg:text-3xl font-black italic uppercase tracking-wider mt-1">Próximos Eventos de Luta</h2>
             <p class="text-xs text-zinc-400 mt-1">Acompanhe os cards e novidades do mundo das artes marciais</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Evento 1 -->
-            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
-                <div class="h-48 bg-zinc-900 relative">
-                    <img src="https://images.unsplash.com/photo-1517649763962-0c6232660102?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+            <div class="bg-cardbg border border-zinc-800 rounded-2xl overflow-hidden flex flex-col min-h-[520px]">
+                <div class="h-64 bg-zinc-900 relative">
+                    <img src="{{ url_for('static', filename='uploads/evento1.png') }}" alt="Underground MMA Championship" class="w-full h-full object-cover opacity-70">
                     <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">10 Out 2026</span>
                 </div>
-                <div class="p-6 flex flex-col flex-grow">
+                <div class="p-7 flex flex-col flex-grow">
                     <span class="text-xs text-zinc-500 mb-1">São Paulo • SP</span>
                     <h3 class="text-lg font-bold uppercase italic text-white mb-2">Underground MMA Championship</h3>
                     <p class="text-xs text-zinc-400 mb-6 flex-grow">Card principal com disputa de cinturão e superlutas de grappling.</p>
@@ -211,12 +216,12 @@
                 </div>
             </div>
             <!-- Evento 2 -->
-            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
-                <div class="h-48 bg-zinc-900 relative">
-                    <img src="https://images.unsplash.com/photo-1564419320461-687088b221ad?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+            <div class="bg-cardbg border border-zinc-800 rounded-2xl overflow-hidden flex flex-col min-h-[520px]">
+                <div class="h-64 bg-zinc-900 relative">
+                    <img src="{{ url_for('static', filename='uploads/evento2.png') }}" alt="Campeonato Sul-Brasileiro de Jiu-Jitsu" class="w-full h-full object-cover opacity-70">
                     <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">24 Nov 2026</span>
                 </div>
-                <div class="p-6 flex flex-col flex-grow">
+                <div class="p-7 flex flex-col flex-grow">
                     <span class="text-xs text-zinc-500 mb-1">Florianópolis • SC</span>
                     <h3 class="text-lg font-bold uppercase italic text-white mb-2">Campeonato Sul-Brasileiro de Jiu-Jitsu</h3>
                     <p class="text-xs text-zinc-400 mb-6 flex-grow">Inscrições abertas para todas as faixas e categorias de peso.</p>
@@ -226,12 +231,12 @@
                 </div>
             </div>
             <!-- Evento 3 -->
-            <div class="bg-cardbg border border-zinc-800 rounded-xl overflow-hidden flex flex-col">
-                <div class="h-48 bg-zinc-900 relative">
-                    <img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover opacity-70">
+            <div class="bg-cardbg border border-zinc-800 rounded-2xl overflow-hidden flex flex-col min-h-[520px]">
+                <div class="h-64 bg-zinc-900 relative">
+                    <img src="{{ url_for('static', filename='uploads/evento3.png') }}" alt="Blitz Fight Night Pro" class="w-full h-full object-cover opacity-70">
                     <span class="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 uppercase rounded">12 Dez 2026</span>
                 </div>
-                <div class="p-6 flex flex-col flex-grow">
+                <div class="p-7 flex flex-col flex-grow">
                     <span class="text-xs text-zinc-500 mb-1">Curitiba • PR</span>
                     <h3 class="text-lg font-bold uppercase italic text-white mb-2">Blitz Fight Night Pro</h3>
                     <p class="text-xs text-zinc-400 mb-6 flex-grow">No-Gi superfights e torneio eliminatório peso-pesado.</p>

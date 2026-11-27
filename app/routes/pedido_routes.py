@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
 from decimal import Decimal
 from app import db
 from app.models.pedido import Pedido, ItemPedido
@@ -19,6 +19,8 @@ def produto_requer_tamanho(produto):
 
 @pedido_bp.route('/api/pedidos/', methods=['POST'])
 def finalizar_pedido():
+    if not session.get('usuario_id'):
+        return jsonify({"erro": "Faça login para finalizar o pedido."}), 401
     dados = request.get_json()
     
     if not dados:
@@ -30,7 +32,13 @@ def finalizar_pedido():
     dados_pagamento = dados.get('dados_pagamento')
     itens = dados.get('itens', []) # Lista com múltiplos itens/quantidades
     
-    if not nome_cliente or not cpf or not endereco_entrega or not itens:
+    if (
+        not isinstance(nome_cliente, str) or not nome_cliente.strip()
+        or not isinstance(cpf, str) or not cpf.strip()
+        or not isinstance(endereco_entrega, str) or not endereco_entrega.strip()
+        or not isinstance(dados_pagamento, str) or not dados_pagamento.strip()
+        or not isinstance(itens, list) or not itens
+    ):
         return jsonify({"erro": "Preencha todos os campos obrigatórios e adicione itens ao carrinho."}), 400
         
     # Validação do CPF
@@ -41,9 +49,16 @@ def finalizar_pedido():
     itens_para_salvar = []
     
     for item in itens:
-        produto = Produto.query.get(item.get('produto_id'))
+        if not isinstance(item, dict):
+            return jsonify({"erro": "Cada item do carrinho deve ser um objeto válido."}), 400
+
+        produto_id = item.get('produto_id')
+        if isinstance(produto_id, bool) or not isinstance(produto_id, int) or produto_id <= 0:
+            return jsonify({"erro": "O ID do produto deve ser um número inteiro positivo."}), 400
+
+        produto = db.session.get(Produto, produto_id)
         if not produto:
-            return jsonify({"erro": f"Produto ID {item.get('produto_id')} não encontrado."}), 404
+            return jsonify({"erro": f"Produto ID {produto_id} não encontrado."}), 404
 
         tamanho = item.get('tamanho')
         if produto_requer_tamanho(produto) and (not tamanho or tamanho == 'Único'):
@@ -51,8 +66,8 @@ def finalizar_pedido():
                 "erro": f"Selecione um tamanho para o produto '{produto.nome}'."
             }), 400
             
-        qtd = int(item.get('quantidade', 1))
-        if qtd <= 0:
+        qtd = item.get('quantidade')
+        if isinstance(qtd, bool) or not isinstance(qtd, int) or qtd <= 0:
             return jsonify({"erro": "A quantidade de itens deve ser maior que zero."}), 400
             
         subtotal = produto.preco * qtd
@@ -75,7 +90,7 @@ def finalizar_pedido():
         nome_cliente=nome_cliente,
         cpf=cpf,
         endereco_entrega=endereco_entrega,
-        dados_pagamento=dados_pagamento or "Não informado",
+        dados_pagamento=dados_pagamento.strip(),
         valor_produtos=valor_produtos,
         valor_frete=valor_frete,
         valor_total=valor_total

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento seguro | ArmShop</title>
+    <script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-darkbg text-zinc-100">
+    <header class="site-header"><div class="max-w-7xl mx-auto px-4 h-24 flex items-center justify-between"><a href="/"><img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="ArmShop" class="h-20 w-auto"></a><a href="/carrinho" class="text-sm text-zinc-400 hover:text-white">← Voltar ao carrinho</a></div></header>
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="mb-10"><span class="eyebrow">Checkout demonstrativo</span><h1 class="text-4xl font-black italic uppercase mt-2">Finalizar pedido</h1><p class="text-zinc-400 mt-2">Ambiente acadêmico: nenhuma cobrança real será feita.</p></div>
+        <div class="grid lg:grid-cols-[1fr_380px] gap-8">
+            <section class="premium-panel">
+                <div class="flex items-center gap-3 mb-8"><span class="step-badge">01</span><h2 class="text-xl font-bold uppercase">Entrega e pagamento</h2></div>
+                <form id="form-pagamento" class="space-y-5">
+                    <div class="grid sm:grid-cols-2 gap-4"><label class="field-label">Nome completo<input id="nome" required value="{{ session.get('usuario_nome', '') }}" class="field-input"></label><label class="field-label">CPF<input id="cpf" required placeholder="000.000.000-00" class="field-input"></label></div>
+                    <label class="field-label">Endereço de entrega<input id="endereco" required placeholder="Rua, número, bairro, cidade - UF" class="field-input"></label>
+                    <div><p class="field-label mb-3">Forma de pagamento</p><div class="grid sm:grid-cols-2 gap-3"><button type="button" class="payment-choice active" data-method="Pix">⚡ PIX <small>instantâneo</small></button><button type="button" class="payment-choice" data-method="Cartao de Credito">▣ Cartão <small>modo teste</small></button></div></div>
+                    <div id="cartao-fields" class="hidden grid sm:grid-cols-2 gap-4"><label class="field-label sm:col-span-2">Número do cartão<input inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" class="field-input"></label><label class="field-label">Validade<input autocomplete="off" placeholder="MM/AA" class="field-input"></label><label class="field-label">CVV<input type="password" autocomplete="off" placeholder="•••" class="field-input"></label><p class="sm:col-span-2 text-xs text-amber-300">Dados fictícios: estes campos não são enviados nem armazenados.</p></div>
+                    <div id="pix-box" class="notice-box"><strong>PIX demonstrativo</strong><p class="text-sm text-zinc-400 mt-1">Geraremos um código de teste para apresentar o fluxo da aplicação.</p><button type="button" id="gerar-pix" class="secondary-button mt-4">Gerar código PIX</button><textarea id="pix-code" readonly class="field-input mt-3 hidden h-24 text-xs"></textarea></div>
+                    <p id="checkout-status" class="hidden rounded-lg border px-4 py-3 text-sm"></p>
+                    <button type="submit" id="btn-confirmar-pedido" class="primary-button w-full mt-4">Confirmar pedido <span>→</span></button>
+                </form>
+            </section>
+            <aside class="premium-panel h-fit"><div class="flex items-center gap-3 mb-6"><span class="step-badge">02</span><h2 class="text-xl font-bold uppercase">Resumo</h2></div><div id="resumo" class="space-y-3 text-sm text-zinc-400"></div><div class="border-t border-zinc-800 mt-6 pt-5 flex justify-between text-lg font-black"><span>Total</span><span id="total" class="text-red-400">R$ 0,00</span></div></aside>
+        </div>
+    </main>
+    <script>
+        let metodo = 'Pix';
+        let produtos = [];
+        const dinheiro = valor => `R$ ${Number(valor).toFixed(2).replace('.', ',')}`;
+        const status = document.getElementById('checkout-status');
+        const botaoConfirmar = document.getElementById('btn-confirmar-pedido');
+
+        function mostrarStatus(mensagem, erro = true) {
+            status.textContent = mensagem;
+            status.className = erro
+                ? 'rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300'
+                : 'rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300';
+        }
+
+        function cpfValido(cpf) {
+            const numeros = cpf.replace(/\D/g, '');
+            if (numeros.length !== 11 || /^(\d)\1{10}$/.test(numeros)) return false;
+            let soma = 0;
+            for (let indice = 0; indice < 9; indice += 1) soma += Number(numeros[indice]) * (10 - indice);
+            let digito = (soma * 10) % 11;
+            if (digito === 10) digito = 0;
+            if (digito !== Number(numeros[9])) return false;
+            soma = 0;
+            for (let indice = 0; indice < 10; indice += 1) soma += Number(numeros[indice]) * (11 - indice);
+            digito = (soma * 10) % 11;
+            if (digito === 10) digito = 0;
+            return digito === Number(numeros[10]);
+        }
+
+        async function carregarResumo() {
+            try {
+                produtos = await (await fetch('/api/produtos/')).json();
+                const itens = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+                if (!itens.length) {
+                    mostrarStatus('Seu carrinho está vazio.');
+                    setTimeout(() => { window.location.href = '/carrinho'; }, 1200);
+                    return;
+                }
+                let total = 25;
+                document.getElementById('resumo').innerHTML = itens.map(item => {
+                    const produto = produtos.find(produtoAtual => Number(produtoAtual.id) === Number(item.produto_id));
+                    if (!produto) return '';
+                    const subtotal = Number(produto.preco) * Number(item.quantidade);
+                    total += subtotal;
+                    return `<div class="flex justify-between gap-4"><span>${produto.nome} × ${item.quantidade}</span><b class="text-white">${dinheiro(subtotal)}</b></div>`;
+                }).join('') + '<div class="flex justify-between"><span>Frete</span><b class="text-white">R$ 25,00</b></div>';
+                document.getElementById('total').textContent = dinheiro(total);
+            } catch (erro) {
+                mostrarStatus('Não foi possível carregar o resumo do pedido. Tente novamente.');
+            }
+        }
+
+        document.querySelectorAll('.payment-choice').forEach(button => button.addEventListener('click', () => {
+            document.querySelectorAll('.payment-choice').forEach(item => item.classList.remove('active'));
+            button.classList.add('active');
+            metodo = button.dataset.method;
+            document.getElementById('cartao-fields').classList.toggle('hidden', metodo !== 'Cartao de Credito');
+            document.getElementById('pix-box').classList.toggle('hidden', metodo !== 'Pix');
+        }));
+
+        document.getElementById('gerar-pix').addEventListener('click', async () => {
+            try {
+                const resposta = await fetch('/api/pagamento/pix', { method: 'POST' });
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    mostrarStatus(dados.erro);
+                    return;
+                }
+                const campo = document.getElementById('pix-code');
+                campo.value = dados.codigo;
+                campo.classList.remove('hidden');
+                mostrarStatus('Código PIX demonstrativo gerado.', false);
+            } catch (erro) {
+                mostrarStatus('Não foi possível gerar o código PIX.');
+            }
+        });
+
+        document.getElementById('form-pagamento').addEventListener('submit', async event => {
+            event.preventDefault();
+            const cpf = document.getElementById('cpf').value;
+            if (!cpfValido(cpf)) {
+                mostrarStatus('Digite um CPF válido para continuar.');
+                document.getElementById('cpf').focus();
+                return;
+            }
+            const itens = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+            if (!itens.length) {
+                mostrarStatus('Seu carrinho está vazio.');
+                return;
+            }
+            botaoConfirmar.disabled = true;
+            botaoConfirmar.innerHTML = 'Processando pedido...';
+            try {
+                const resposta = await fetch('/api/pedidos/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nome_cliente: document.getElementById('nome').value.trim(),
+                        cpf,
+                        endereco_entrega: document.getElementById('endereco').value.trim(),
+                        dados_pagamento: metodo + ' (demonstração)',
+                        itens
+                    })
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    mostrarStatus(dados.erro || 'Não foi possível finalizar o pedido.');
+                    return;
+                }
+                localStorage.removeItem('carrinho_armshop');
+                mostrarStatus(`Pedido demonstrativo criado com sucesso! ID: ${dados.pedido.id}`, false);
+                setTimeout(() => { window.location.href = '/'; }, 1200);
+            } catch (erro) {
+                mostrarStatus('Não foi possível conectar ao servidor. Tente novamente.');
+            } finally {
+                botaoConfirmar.disabled = false;
+                botaoConfirmar.innerHTML = 'Confirmar pedido <span>→</span>';
+            }
+        });
+
+        carregarResumo();
+    </script>
+</body>
+</html>
