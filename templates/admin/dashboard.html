@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Visão geral</p><h1>Painel administrativo</h1></div>
+    <a class="button primary" href="{{ url_for('admin_bp.criar_produto') }}">Cadastrar produto</a>
+</div>
+<section class="stat-grid">
+    <a class="stat-card" href="{{ url_for('admin_bp.listar_produtos', status='visiveis') }}"><span>Produtos no catálogo</span><strong>{{ produtos_ativos }}</strong></a>
+    <a class="stat-card" href="{{ url_for('admin_bp.listar_produtos', status='esgotados') }}"><span>Visíveis esgotados</span><strong>{{ produtos_esgotados }}</strong></a>
+    <a class="stat-card" href="{{ url_for('admin_bp.listar_produtos', status='ocultos') }}"><span>Ocultos, preservados</span><strong>{{ produtos_ocultos }}</strong></a>
+    <a class="stat-card" href="{{ url_for('admin_bp.listar_pedidos', status='Pendente') }}"><span>Pedidos pendentes</span><strong>{{ pedidos_pendentes }}</strong></a>
+</section>
+<section class="panel">
+    <div class="section-heading"><h2>Pedidos recentes</h2><a href="{{ url_for('admin_bp.listar_pedidos') }}">Ver todos →</a></div>
+    {% if pedidos_recentes %}
+    <div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Status</th><th>Total</th></tr></thead><tbody>
+    {% for pedido in pedidos_recentes %}
+    <tr><td><a href="{{ url_for('admin_bp.detalhe_pedido', pedido_id=pedido.id) }}">#{{ pedido.id }}</a></td><td>{{ pedido.nome_cliente }}</td><td>{{ pedido.data_criacao.strftime('%d/%m/%Y %H:%M') }}</td><td><span class="badge">{{ pedido.status }}</span></td><td>R$ {{ '%.2f'|format(pedido.valor_total) }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty-state">Ainda não há pedidos registrados.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Etiqueta do pedido #{{ pedido.id }} | ArmShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="label-page">
+    <main class="shipping-label">
+        <div class="label-brand">ARMSHOP <span>ENVIO</span></div>
+        <p class="label-number">PEDIDO #{{ pedido.id }}</p>
+        <hr>
+        <p class="label-caption">DESTINATÁRIO</p>
+        <h1>{{ pedido.nome_cliente }}</h1>
+        <p class="label-address">{{ pedido.endereco_entrega }}</p>
+        <p class="label-caption">ITENS</p>
+        <ul>{% for item in pedido.itens %}<li>{{ item.quantidade }} × {{ item.produto.nome }} ({% if item.opcoes %}{% for nome, valor in item.opcoes.items() %}{{ nome }}: {{ valor }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ item.tamanho }}, {{ item.cor }}{% endif %})</li>{% endfor %}</ul>
+        <p class="label-footer">ArmShop · Pedido #{{ pedido.id }}</p>
+    </main>
+    <div class="print-actions"><button class="button primary" onclick="window.print()">Imprimir etiqueta</button><a class="button secondary" href="{{ url_for('admin_bp.detalhe_pedido', pedido_id=pedido.id) }}">Voltar ao pedido</a></div>
+</body>
+</html>

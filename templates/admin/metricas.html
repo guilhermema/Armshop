@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block title %}Métricas{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Desempenho</p><h1>Métricas da loja</h1></div></div>
+<section class="panel">
+    <form method="get" class="toolbar metrics-filter">
+        <label>Período<select name="periodo"><option value="mensal" {% if periodo == 'mensal' %}selected{% endif %}>Mensal</option><option value="anual" {% if periodo == 'anual' %}selected{% endif %}>Anual</option></select></label>
+        <label>Ano<input type="number" name="ano" min="2000" max="{{ ano + 1 }}" value="{{ ano }}" required></label>
+        <label>Mês<select name="mes" {% if periodo == 'anual' %}disabled{% endif %}>{% for numero, nome in [(1,'Janeiro'),(2,'Fevereiro'),(3,'Março'),(4,'Abril'),(5,'Maio'),(6,'Junho'),(7,'Julho'),(8,'Agosto'),(9,'Setembro'),(10,'Outubro'),(11,'Novembro'),(12,'Dezembro')] %}<option value="{{ numero }}" {% if mes == numero %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select></label>
+        <button class="button primary">Atualizar</button>
+    </form>
+    <p class="muted-text">Resumo de {{ periodo_label }}. Pedidos cancelados não entram nos cálculos.</p>
+</section>
+<section class="stat-grid metrics-grid">
+    <article class="stat-card"><span>Pedidos</span><strong>{{ quantidade_pedidos }}</strong></article>
+    <article class="stat-card"><span>Itens vendidos</span><strong>{{ quantidade_itens }}</strong></article>
+    <article class="stat-card"><span>Faturamento total</span><strong>R$ {{ '%.2f'|format(faturamento) }}</strong></article>
+    <article class="stat-card"><span>Ticket médio</span><strong>R$ {{ '%.2f'|format(ticket_medio) }}</strong></article>
+</section>
+<p class="help-text">Faturamento considera o valor total dos pedidos, incluindo o frete fixo. Ticket médio = faturamento ÷ pedidos não cancelados.</p>
+{% endblock %}

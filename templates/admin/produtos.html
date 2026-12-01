@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block title %}Produtos{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Catálogo</p><h1>Produtos</h1></div>
+    <a class="button primary" href="{{ url_for('admin_bp.criar_produto') }}">+ Novo produto</a>
+</div>
+<section class="panel">
+    <form method="get" class="toolbar">
+        <label>Exibir
+            <select name="status">
+                {% for value, label in [('todos','Todos'), ('visiveis','No catálogo'), ('esgotados','Esgotados'), ('ocultos','Ocultos')] %}
+                <option value="{{ value }}" {% if filtro == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="button secondary">Filtrar</button>
+    </form>
+    {% if produtos %}
+    <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+    {% for produto in produtos %}
+    <tr>
+        <td><div class="product-cell">{% if produto.imagem %}<img src="{{ url_for('static', filename='uploads/' + produto.imagem) }}" alt="">{% endif %}<div><strong>{{ produto.nome }}</strong><small>#{{ produto.id }}</small></div></div></td>
+        <td>{{ produto.categorias|join(', ') }}</td><td>R$ {{ '%.2f'|format(produto.preco) }}</td>
+        <td><span class="badge {{ 'warning' if produto.esgotado else ('muted' if not produto.visivel else 'success') }}">{{ 'Esgotado' if produto.esgotado else ('Oculto' if not produto.visivel else 'Disponível') }}</span></td>
+        <td><div class="actions">
+            <a class="button small secondary" href="{{ url_for('admin_bp.editar_produto', produto_id=produto.id) }}">Editar</a>
+            <form method="post" action="{{ url_for('admin_bp.alternar_esgotado', produto_id=produto.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button small secondary">{{ 'Marcar disponível' if produto.esgotado else 'Marcar esgotado' }}</button></form>
+            <form method="post" action="{{ url_for('admin_bp.alternar_visibilidade', produto_id=produto.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button small {{ 'primary' if not produto.visivel else 'danger' }}">{{ 'Reexibir' if not produto.visivel else 'Remover do catálogo' }}</button></form>
+        </div></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty-state">Nenhum produto encontrado para esse filtro.</p>{% endif %}
+</section>
+{% endblock %}

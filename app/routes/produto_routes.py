@@ -1,9 +1,7 @@
-import os
-from decimal import Decimal, InvalidOperation
-from flask import Blueprint, request, jsonify, current_app
-from werkzeug.utils import secure_filename
+import hmac
+from flask import Blueprint, request, jsonify, session
 from app import db
-from app.models.produto import Produto
+from app.models.produto import OpcaoProduto, Produto
 from flask import render_template
 
 produto_bp = Blueprint('produto_bp', __name__)
@@ -14,7 +12,9 @@ def pagina_detalhes():
     produto_id = request.args.get('id')
     
     # Busca o produto no banco de dados ou retorna erro 404 se não achar
-    produto = Produto.query.get_or_404(produto_id)
+    produto = db.get_or_404(Produto, produto_id)
+    if not produto.visivel:
+        return "Produto não encontrado.", 404
     
     # Envia o objeto produto para o template detalhes.html
     return render_template('detalhes.html', produto=produto)
@@ -29,61 +29,59 @@ def pagina_index():
 
 @produto_bp.route('/api/produtos/', methods=['GET'])
 def listar_produtos():
-    produtos = Produto.query.all()
+    produtos = Produto.query.filter_by(visivel=True).order_by(Produto.id).all()
     return jsonify([p.to_dict() for p in produtos]), 200
 
 @produto_bp.route('/api/produtos/busca', methods=['GET'])
 def buscar_produtos():
-    query = request.args.get('q', '')
-    produtos = Produto.query.filter(Produto.nome.ilike(f'%{query}%')).all()
+    query = request.args.get('q', '').strip()
+    produtos = Produto.query.filter(
+        Produto.visivel.is_(True),
+        Produto.nome.ilike(f'%{query}%')
+    ).order_by(Produto.id).all()
     return jsonify([p.to_dict() for p in produtos]), 200
 
 @produto_bp.route('/api/produtos/<int:id>', methods=['GET'])
 def detalhe_produto(id):
-    produto = Produto.query.get_or_404(id)
+    produto = db.get_or_404(Produto, id)
+    if not produto.visivel:
+        return jsonify({"erro": "Produto não encontrado."}), 404
     return jsonify(produto.to_dict()), 200
 
 @produto_bp.route('/api/produtos/', methods=['POST'])
 def cadastrar_produto():
-    nome = request.form.get('nome', '').strip()
-    descricao = request.form.get('descricao', '').strip()
-    categoria = request.form.get('categoria', '').strip()
-    preco = request.form.get('preco', '').strip()
-    
-    if not nome or not preco or not descricao or not categoria:
-        return jsonify({"erro": "Nome, descrição, categoria e preço são obrigatórios."}), 400
+    if not session.get('administrador_id'):
+        return jsonify({"erro": "Acesso administrativo necessário."}), 401
+    expected_token = session.get('_csrf_token', '')
+    supplied_token = request.form.get('csrf_token', '')
+    if not expected_token or not hmac.compare_digest(expected_token, supplied_token):
+        return jsonify({"erro": "Token de segurança inválido."}), 400
 
-    try:
-        preco_decimal = Decimal(preco)
-    except InvalidOperation:
-        return jsonify({"erro": "O preço deve ser um número válido."}), 400
-    if preco_decimal <= 0 or preco_decimal.as_tuple().exponent < -2:
-        return jsonify({"erro": "O preço deve ser positivo e ter no máximo duas casas decimais."}), 400
-
-    imagens_caminhos = []
-    
-    # O trabalho exige três imagens locais por produto.
-    for i in range(1, 4):
-        file_key = f'imagem{i}'
-        file = request.files.get(file_key)
-        if not file or not file.filename:
-            return jsonify({"erro": "As três imagens (imagem1, imagem2 e imagem3) são obrigatórias."}), 400
-        filename = secure_filename(file.filename)
-        if not filename:
-            return jsonify({"erro": f"Nome inválido para {file_key}."}), 400
-        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-        file.save(file_path)
-        imagens_caminhos.append(filename)
-
+    from app.routes.admin_routes import salvar_uploads, validar_produto
+    arquivos = {
+        'imagem': request.files.get('imagem1'),
+        'imagem2': request.files.get('imagem2'),
+        'imagem3': request.files.get('imagem3'),
+    }
+    dados, uploads, erro = validar_produto(request.form, arquivos)
+    if erro:
+        return jsonify({"erro": erro}), 400
+    salvar_uploads(uploads)
     novo_produto = Produto(
-        nome=nome,
-        descricao=descricao,
-        preco=preco_decimal,
-        categoria=categoria,
-        imagem=imagens_caminhos[0],
-        imagem2=imagens_caminhos[1],
-        imagem3=imagens_caminhos[2]
+        nome=dados['nome'],
+        descricao=dados['descricao'],
+        preco=dados['preco'],
+        categoria=dados['categoria'],
+        imagem=dados['imagens']['imagem'],
+        imagem2=dados['imagens']['imagem2'],
+        imagem3=dados['imagens']['imagem3'],
     )
+    for ordem, opcao in enumerate(dados['opcoes']):
+        novo_produto.opcoes.append(OpcaoProduto(
+            nome=opcao['nome'],
+            valores=opcao['valores'],
+            ordem=ordem,
+        ))
 
     db.session.add(novo_produto)
     db.session.commit()

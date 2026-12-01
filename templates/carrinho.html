@@ -103,6 +103,16 @@
     <script>
         let produtosCatalogo = [];
 
+        function escaparHtml(valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[caractere]);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             atualizarContadorCarrinho();
             carregarDadosCarrinho();
@@ -143,28 +153,33 @@
                 const produto = produtosCatalogo.find(p => Number(p.id) === Number(item.produto_id));
                 if (!produto) return '';
                 
-                    const totalItem = Number(produto.preco) * item.quantidade;
+                    const quantidade = Math.max(1, Number.parseInt(item.quantidade, 10) || 1);
+                    const totalItem = Number(produto.preco) * quantidade;
                 subtotalGeral += totalItem;
-                    const tamanho = item.tamanho || 'Único';
-                    const cor = item.cor || 'Padrão';
+                    const tamanho = escaparHtml(item.tamanho || 'Único');
+                    const cor = escaparHtml(item.cor || 'Padrão');
+                    const opcoes = item.opcoes && typeof item.opcoes === 'object'
+                        ? Object.entries(item.opcoes).map(([nome, valor]) => `${escaparHtml(nome)}: ${escaparHtml(valor)}`)
+                        : [];
+                    const resumoOpcoes = opcoes.length ? opcoes.join(' · ') : `Tamanho: ${tamanho} · Cor: ${cor}`;
                     return `
                         <div class="py-4 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-4">
                                 <img src="${produto.imagem ? `/static/uploads/${encodeURIComponent(produto.imagem)}` : 'https://images.unsplash.com/photo-1584035974246-0b1a03009405?q=80&w=200&auto=format&fit=crop'}" class="w-16 h-16 object-cover rounded-xl border border-zinc-800">
                                 <div>
-                                    <h3 class="font-bold text-white uppercase italic text-sm">${produto.nome}</h3>
+                                    <h3 class="font-bold text-white uppercase italic text-sm">${escaparHtml(produto.nome)}</h3>
                                     <p class="text-xs text-zinc-400">R$ ${parseFloat(produto.preco).toFixed(2)} un.</p>
-                                    <p class="text-xs text-zinc-400">Tamanho: ${tamanho} · Cor: ${cor}</p>
+                                    <p class="text-xs text-zinc-400">${resumoOpcoes}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-4">
                                 <div class="flex items-center border border-zinc-800 rounded-lg overflow-hidden bg-zinc-900">
                                     <button onclick="alterarQtd(${indiceItem}, -1)" class="px-3 py-1 text-zinc-400 hover:text-white">-</button>
-                                    <span class="px-3 py-1 text-sm font-bold text-white">${item.quantidade}</span>
+                                    <span class="px-3 py-1 text-sm font-bold text-white">${quantidade}</span>
                                     <button onclick="alterarQtd(${indiceItem}, 1)" class="px-3 py-1 text-zinc-400 hover:text-white">+</button>
                                 </div>
                                 <span class="text-sm font-black text-white w-20 text-right">R$ ${totalItem.toFixed(2)}</span>
-                                <button type="button" onclick="removerItem(${indiceItem})" aria-label="Remover ${produto.nome} do carrinho" class="text-zinc-500 hover:text-red-500 transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="removerItem(${indiceItem})" aria-label="Remover ${escaparHtml(produto.nome)} do carrinho" class="text-zinc-500 hover:text-red-500 transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     `;

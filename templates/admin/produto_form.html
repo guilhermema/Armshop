@@ -1,0 +1,126 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Editar produto' if produto else 'Novo produto' }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Catálogo</p><h1>{{ 'Editar produto #' ~ produto.id if produto else 'Cadastrar produto' }}</h1></div>
+    <a class="button secondary" href="{{ url_for('admin_bp.listar_produtos') }}">Voltar aos produtos</a>
+</div>
+<section class="panel form-panel">
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="wide">Nome
+            <input name="nome" maxlength="150" required value="{{ form_data.get('nome', produto.nome if produto else '') }}">
+        </label>
+        {% set categorias_selecionadas = form_data.getlist('categorias') if form_data.getlist is defined else (produto.categorias if produto else []) %}
+        <fieldset class="category-editor">
+            <legend>Categorias <span class="required-mark">selecione uma ou mais</span></legend>
+            <div class="category-options">
+                {% for categoria in ['Jiu-Jitsu', 'MMA', 'Boxe'] %}
+                <label class="category-choice">
+                    <input type="checkbox" name="categorias" value="{{ categoria }}" {% if categoria in categorias_selecionadas %}checked{% endif %}>
+                    <span>{{ categoria }}</span>
+                </label>
+                {% endfor %}
+                {% if produto and 'Geral' in produto.categorias %}
+                <label class="category-choice">
+                    <input type="checkbox" name="categorias" value="Geral" {% if 'Geral' in categorias_selecionadas %}checked{% endif %}>
+                    <span>Geral (categoria antiga)</span>
+                </label>
+                {% endif %}
+            </div>
+        </fieldset>
+        <label>Preço (R$)
+            <input name="preco" id="preco" type="text" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" required value="{{ form_data.get('preco', ('R$ %.2f'|format(produto.preco)).replace('.', ',') if produto else '') }}">
+            <span class="hint">Exemplo: 129,90 ou 1.299,90</span>
+        </label>
+        <label class="wide">Descrição
+            <textarea name="descricao" rows="5" required>{{ form_data.get('descricao', produto.descricao if produto else '') }}</textarea>
+        </label>
+        <fieldset class="wide option-editor">
+            <legend>Variáveis do produto</legend>
+            <p class="hint">Adicione, por exemplo, Tamanho com valores P, M, G ou Cor com valores Azul, Vermelha. Separe as opções por vírgula.</p>
+            <div id="product-options" class="option-rows">
+                {% set option_names = form_data.getlist('opcao_nome') if form_data.getlist is defined else [] %}
+                {% set option_values = form_data.getlist('opcao_valores') if form_data.getlist is defined else [] %}
+                {% if option_names %}
+                    {% for option_name in option_names %}
+                    <div class="option-row">
+                        <label>Nome da variável<input name="opcao_nome" maxlength="50" value="{{ option_name }}"></label>
+                        <label>Valores disponíveis<input name="opcao_valores" maxlength="1600" value="{{ option_values[loop.index0] }}"></label>
+                        <button type="button" class="button small danger remove-option">Remover</button>
+                    </div>
+                    {% endfor %}
+                {% elif produto and produto.opcoes %}
+                    {% for opcao in produto.opcoes %}
+                    <div class="option-row">
+                        <label>Nome da variável<input name="opcao_nome" maxlength="50" value="{{ opcao.nome }}"></label>
+                        <label>Valores disponíveis<input name="opcao_valores" maxlength="1600" value="{{ opcao.valores|join(', ') }}"></label>
+                        <button type="button" class="button small danger remove-option">Remover</button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="option-row">
+                        <label>Nome da variável<input name="opcao_nome" maxlength="50" placeholder="Ex.: Tamanho"></label>
+                        <label>Valores disponíveis<input name="opcao_valores" maxlength="1600" placeholder="Ex.: P, M, G, GG"></label>
+                        <button type="button" class="button small danger remove-option">Remover</button>
+                    </div>
+                {% endif %}
+            </div>
+            <button type="button" id="add-product-option" class="button small secondary">+ Adicionar variável</button>
+        </fieldset>
+        {% for index, campo in [(1,'imagem'), (2,'imagem2'), (3,'imagem3')] %}
+        <label>Imagem {{ index }} {% if not produto %}<span class="required-mark">obrigatória</span>{% else %}<span class="hint">opcional; vazio mantém a atual</span>{% endif %}
+            {% if produto and produto|attr(campo) %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' + (produto|attr(campo))) }}" alt="Imagem atual {{ index }}">{% endif %}
+            <input type="file" name="imagem{{ index }}" accept=".png,.jpg,.jpeg,.webp" {% if not produto %}required{% endif %}>
+        </label>
+        {% endfor %}
+        <div class="wide form-actions"><button class="button primary">{{ 'Salvar alterações' if produto else 'Cadastrar produto' }}</button><a class="button secondary" href="{{ url_for('admin_bp.listar_produtos') }}">Cancelar</a></div>
+    </form>
+</section>
+<script>
+    const priceInput = document.getElementById('preco');
+    function parsePriceInput(value) {
+        let normalized = value.trim().replace(/R\$/gi, '').replace(/\s/g, '');
+        if (normalized.includes(',')) normalized = normalized.replace(/\./g, '').replace(',', '.');
+        const price = Number(normalized);
+        return Number.isFinite(price) && price > 0 ? price : null;
+    }
+    function formatPriceInput() {
+        const price = parsePriceInput(priceInput.value);
+        if (price !== null) {
+            priceInput.value = new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(price);
+        }
+    }
+    priceInput.addEventListener('focus', () => {
+        const price = parsePriceInput(priceInput.value);
+        if (price !== null) {
+            priceInput.value = price.toFixed(2).replace('.', ',');
+        }
+    });
+    priceInput.addEventListener('blur', formatPriceInput);
+    if (priceInput.value) formatPriceInput();
+
+    const optionRows = document.getElementById('product-options');
+    document.getElementById('add-product-option').addEventListener('click', () => {
+        if (optionRows.children.length >= 10) {
+            alert('Cada produto pode ter no máximo 10 variáveis.');
+            return;
+        }
+        const row = document.createElement('div');
+        row.className = 'option-row';
+        row.innerHTML = '<label>Nome da variável<input name="opcao_nome" maxlength="50" placeholder="Ex.: Cor"></label><label>Valores disponíveis<input name="opcao_valores" maxlength="1600" placeholder="Ex.: Azul, Vermelha"></label><button type="button" class="button small danger remove-option">Remover</button>';
+        optionRows.appendChild(row);
+    });
+    optionRows.addEventListener('click', event => {
+        if (event.target.closest('.remove-option')) {
+            if (optionRows.children.length > 1) event.target.closest('.option-row').remove();
+            else {
+                event.target.closest('.option-row').querySelectorAll('input').forEach(input => { input.value = ''; });
+            }
+        }
+    });
+</script>
+{% endblock %}

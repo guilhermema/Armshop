@@ -81,9 +81,13 @@
             <!-- Coluna de Informações e Compra -->
             <div class="space-y-6">
                 <div>
-                    <span class="bg-red-600/10 text-red-500 border border-red-600/20 text-xs font-bold px-3 py-1 uppercase tracking-widest rounded">
-                        {{ produto.categoria }}
-                    </span>
+                    <div class="flex flex-wrap gap-2">
+                        {% for categoria in produto.categorias %}
+                        <span class="bg-red-600/10 text-red-500 border border-red-600/20 text-xs font-bold px-3 py-1 uppercase tracking-widest rounded">
+                            {{ categoria }}
+                        </span>
+                        {% endfor %}
+                    </div>
                     <h1 class="text-3xl lg:text-4xl font-black italic tracking-tight uppercase mt-3 text-white">
                         {{ produto.nome }}
                     </h1>
@@ -99,8 +103,22 @@
                     </p>
                 </div>
 
-                <!-- SELETOR DE TAMANHO -->
-                {% if produto.categoria in ['Jiu-Jitsu', 'MMA', 'Boxe'] or 'Kimono' in produto.nome or 'Rash Guard' in produto.nome or 'Bermuda' in produto.nome or 'Shorts' in produto.nome or 'Joelheira' in produto.nome %}
+                {% if produto.opcoes %}
+                <div class="space-y-5 border-t border-zinc-800 pt-6">
+                    {% for opcao in produto.opcoes %}
+                    <fieldset class="border-0 p-0 m-0">
+                        <legend class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">{{ opcao.nome }}</legend>
+                        <div class="flex flex-wrap gap-3">
+                            {% for valor in opcao.valores %}
+                            <button type="button" class="opcao-valor px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-red-600 transition cursor-pointer" data-option-name="{{ opcao.nome }}" data-option-value="{{ valor }}" aria-pressed="false">{{ valor }}</button>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- Opções legadas mantêm compatibilidade com os produtos já cadastrados. -->
+                {% if 'Jiu-Jitsu' in produto.categorias or 'MMA' in produto.categorias or 'Boxe' in produto.categorias or 'Kimono' in produto.nome or 'Rash Guard' in produto.nome or 'Bermuda' in produto.nome or 'Shorts' in produto.nome or 'Joelheira' in produto.nome %}
                 <div class="border-t border-zinc-800 pt-6">
                     <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Escolha o Tamanho</label>
                     <div class="flex gap-3">
@@ -125,16 +143,20 @@
                     </div>
                 </div>
                 {% endif %}
+                {% endif %}
 
                 <!-- Quantidade e Botão Adicionar -->
                 <div class="border-t border-zinc-800 pt-6 space-y-4">
+                    {% if produto.esgotado %}
+                    <p class="text-amber-400 font-bold uppercase">Produto esgotado</p>
+                    {% endif %}
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Quantidade</label>
                         <input type="number" id="quantidade" value="1" min="1" class="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-white text-center font-bold focus:outline-none focus:border-red-600">
                     </div>
 
-                    <button data-id="{{ produto.id }}" id="btn-comprar" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-3 cursor-pointer">
-                        <i class="fa-solid fa-cart-shopping"></i> Adicionar ao Carrinho
+                    <button data-id="{{ produto.id }}" id="btn-comprar" {% if produto.esgotado %}disabled{% endif %} class="w-full bg-red-600 hover:bg-red-700 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white font-bold uppercase tracking-wider py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-cart-shopping"></i> {{ 'Esgotado' if produto.esgotado else 'Adicionar ao Carrinho' }}
                     </button>
                 </div>
 
@@ -182,6 +204,22 @@
             });
         });
 
+        const opcoesSelecionadas = {};
+        document.querySelectorAll('.opcao-valor').forEach(botao => {
+            botao.addEventListener('click', () => {
+                const nome = botao.dataset.optionName;
+                opcoesSelecionadas[nome] = botao.dataset.optionValue;
+                document.querySelectorAll('.opcao-valor').forEach(outro => {
+                    if (outro.dataset.optionName === nome) {
+                        outro.classList.remove('border-red-600', 'bg-red-600/20', 'text-red-500');
+                        outro.setAttribute('aria-pressed', 'false');
+                    }
+                });
+                botao.classList.add('border-red-600', 'bg-red-600/20', 'text-red-500');
+                botao.setAttribute('aria-pressed', 'true');
+            });
+        });
+
         function selecionarTamanho(tamanho, elemento) {
             tamanhoSelecionado = tamanho;
             document.querySelectorAll('.tamanho-btn').forEach(btn => {
@@ -199,6 +237,17 @@
         }
 
         document.getElementById('btn-comprar').addEventListener('click', function() {
+            if (this.disabled) return;
+            for (const grupo of document.querySelectorAll('.opcao-valor[data-option-name]')) {
+                const nomeOpcao = grupo.dataset.optionName;
+                if (!opcoesSelecionadas[nomeOpcao]) {
+                    alert(`Selecione uma opção para ${nomeOpcao}.`);
+                    grupo.focus();
+                    return;
+                }
+                if (Object.hasOwn(opcoesSelecionadas, nomeOpcao)) continue;
+            }
+            const opcoesCarrinho = {...opcoesSelecionadas};
             if (tamanhoObrigatorio && !tamanhoSelecionado) {
                 alert('Selecione um tamanho antes de adicionar o produto ao carrinho.');
                 return;
@@ -207,10 +256,12 @@
             const produtoId = Number(this.getAttribute('data-id'));
             const quantidade = Math.max(1, Number.parseInt(document.getElementById('quantidade').value, 10) || 1);
             let carrinho = JSON.parse(localStorage.getItem('carrinho_armshop')) || [];
+            const chaveOpcoes = opcoes => JSON.stringify(Object.keys(opcoes || {}).sort().map(nome => [nome, opcoes[nome]]));
             const itemExistente = carrinho.find(item =>
                 item.produto_id === produtoId &&
                 (item.tamanho || 'Único') === tamanhoSelecionado &&
-                (item.cor || 'Padrão') === corSelecionada
+                (item.cor || 'Padrão') === corSelecionada &&
+                chaveOpcoes(item.opcoes) === chaveOpcoes(opcoesCarrinho)
             );
 
             if (itemExistente) {
@@ -220,7 +271,8 @@
                     produto_id: produtoId,
                     quantidade,
                     tamanho: tamanhoSelecionado,
-                    cor: corSelecionada
+                    cor: corSelecionada,
+                    opcoes: opcoesCarrinho
                 });
             }
 

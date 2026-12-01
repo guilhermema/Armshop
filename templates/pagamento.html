@@ -32,6 +32,16 @@
         const status = document.getElementById('checkout-status');
         const botaoConfirmar = document.getElementById('btn-confirmar-pedido');
 
+        function escaparHtml(valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[caractere]);
+        }
+
         function mostrarStatus(mensagem, erro = true) {
             status.textContent = mensagem;
             status.className = erro
@@ -69,7 +79,10 @@
                     if (!produto) return '';
                     const subtotal = Number(produto.preco) * Number(item.quantidade);
                     total += subtotal;
-                    return `<div class="flex justify-between gap-4"><span>${produto.nome} × ${item.quantidade}</span><b class="text-white">${dinheiro(subtotal)}</b></div>`;
+                    const opcoes = item.opcoes && typeof item.opcoes === 'object'
+                        ? Object.entries(item.opcoes).map(([nome, valor]) => `${escaparHtml(nome)}: ${escaparHtml(valor)}`).join(' · ')
+                        : '';
+                    return `<div class="flex justify-between gap-4"><span>${escaparHtml(produto.nome)} × ${Number(item.quantidade) || 0}${opcoes ? `<small class="block text-zinc-500">${opcoes}</small>` : ''}</span><b class="text-white">${dinheiro(subtotal)}</b></div>`;
                 }).join('') + '<div class="flex justify-between"><span>Frete</span><b class="text-white">R$ 25,00</b></div>';
                 document.getElementById('total').textContent = dinheiro(total);
             } catch (erro) {

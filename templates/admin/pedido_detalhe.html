@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block title %}Pedido #{{ pedido.id }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Pedido #{{ pedido.id }}</p><h1>{{ pedido.nome_cliente }}</h1><p class="muted-text">Criado em {{ pedido.data_criacao.strftime('%d/%m/%Y às %H:%M') }}</p></div><a class="button secondary" href="{{ url_for('admin_bp.etiqueta_pedido', pedido_id=pedido.id) }}">Imprimir etiqueta</a></div>
+<div class="detail-grid">
+    <section class="panel">
+        <h2>Itens do pedido</h2>
+        <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Opções</th><th>Qtd.</th><th>Preço un.</th></tr></thead><tbody>
+        {% for item in pedido.itens %}
+        <tr><td>{{ item.produto.nome }}</td><td>{% if item.opcoes %}{% for nome, valor in item.opcoes.items() %}{{ nome }}: {{ valor }}{% if not loop.last %} · {% endif %}{% endfor %}{% else %}{{ item.tamanho }} · {{ item.cor }}{% endif %}</td><td>{{ item.quantidade }}</td><td>R$ {{ '%.2f'|format(item.preco_unitario) }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+        <div class="totals"><span>Produtos</span><strong>R$ {{ '%.2f'|format(pedido.valor_produtos) }}</strong><span>Frete</span><strong>R$ {{ '%.2f'|format(pedido.valor_frete) }}</strong><span>Total</span><strong>R$ {{ '%.2f'|format(pedido.valor_total) }}</strong></div>
+    </section>
+    <section class="panel">
+        <h2>Cliente e envio</h2>
+        <dl class="data-list"><dt>CPF</dt><dd>{{ pedido.cpf }}</dd><dt>Endereço</dt><dd>{{ pedido.endereco_entrega }}</dd><dt>Pagamento</dt><dd>{{ pedido.dados_pagamento }}</dd></dl>
+        <h2 class="subheading">Atualizar status</h2>
+        <form method="post" action="{{ url_for('admin_bp.atualizar_status_pedido', pedido_id=pedido.id) }}" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Status atual: <strong>{{ pedido.status }}</strong><select name="status" required>{% for status in status_pedidos %}<option value="{{ status }}" {% if pedido.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+            <button class="button primary">Salvar status</button>
+        </form>
+    </section>
+</div>
+<section class="panel">
+    <h2>Histórico de status</h2>
+    {% if pedido.historico_status %}
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Alteração</th><th>Responsável</th></tr></thead><tbody>
+    {% for evento in pedido.historico_status %}
+    <tr><td>{{ evento.data_criacao.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ evento.status_anterior or 'Novo pedido' }} → {{ evento.status_novo }}</td><td>{{ evento.administrador }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty-state">Sem alterações registradas.</p>{% endif %}
+</section>
+{% endblock %}

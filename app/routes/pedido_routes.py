@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, session
 from decimal import Decimal
 from app import db
-from app.models.pedido import Pedido, ItemPedido
+from app.models.pedido import Pedido, ItemPedido, PedidoStatusLog
 from app.models.produto import Produto
 from app.services.validador import validar_cpf
 
@@ -9,7 +9,7 @@ pedido_bp = Blueprint('pedido_bp', __name__)
 
 def produto_requer_tamanho(produto):
     return (
-        produto.categoria in {'Jiu-Jitsu', 'MMA', 'Boxe'}
+        bool(set(produto.categorias) & {'Jiu-Jitsu', 'MMA', 'Boxe'})
         or 'Kimono' in produto.nome
         or 'Rash Guard' in produto.nome
         or 'Bermuda' in produto.nome
@@ -59,9 +59,36 @@ def finalizar_pedido():
         produto = db.session.get(Produto, produto_id)
         if not produto:
             return jsonify({"erro": f"Produto ID {produto_id} não encontrado."}), 404
+        if not produto.visivel:
+            return jsonify({"erro": f"O produto '{produto.nome}' não está disponível no catálogo."}), 400
+        if produto.esgotado:
+            return jsonify({"erro": f"O produto '{produto.nome}' está esgotado."}), 400
 
-        tamanho = item.get('tamanho')
-        if produto_requer_tamanho(produto) and (not tamanho or tamanho == 'Único'):
+        opcoes_item = item.get('opcoes', {})
+        if not isinstance(opcoes_item, dict):
+            return jsonify({"erro": "As opções selecionadas para o produto são inválidas."}), 400
+        nomes_opcoes = {opcao.nome: opcao.valores for opcao in produto.opcoes}
+        if nomes_opcoes:
+            if set(opcoes_item) != set(nomes_opcoes):
+                return jsonify({"erro": f"Selecione todas as opções de '{produto.nome}'."}), 400
+            for nome_opcao, valores_validos in nomes_opcoes.items():
+                valor = opcoes_item.get(nome_opcao)
+                if not isinstance(valor, str) or valor not in valores_validos:
+                    return jsonify({
+                        "erro": f"Selecione um valor válido para '{nome_opcao}' do produto '{produto.nome}'."
+                    }), 400
+        elif opcoes_item:
+            return jsonify({"erro": f"Este produto não possui opções configuráveis."}), 400
+
+        tamanho = item.get('tamanho', 'Único')
+        cor = item.get('cor', 'Padrão')
+        if nomes_opcoes:
+            for nome_opcao, valor in opcoes_item.items():
+                if nome_opcao.casefold() in {'tamanho', 'size'}:
+                    tamanho = valor
+                elif nome_opcao.casefold() in {'cor', 'color'}:
+                    cor = valor
+        if not nomes_opcoes and produto_requer_tamanho(produto) and (not tamanho or tamanho == 'Único'):
             return jsonify({
                 "erro": f"Selecione um tamanho para o produto '{produto.nome}'."
             }), 400
@@ -78,7 +105,8 @@ def finalizar_pedido():
             quantidade=qtd,
             preco_unitario=produto.preco,
             tamanho=tamanho or 'Único',
-            cor=item.get('cor') or 'Padrão'
+            cor=cor or 'Padrão',
+            opcoes=opcoes_item,
         ))
         
     # Frete fixo definido para o e-commerce
@@ -97,12 +125,13 @@ def finalizar_pedido():
     )
     
     db.session.add(novo_pedido)
-    db.session.commit()
-    
     for item_ped in itens_para_salvar:
-        item_ped.pedido_id = novo_pedido.id
-        db.session.add(item_ped)
-        
+        novo_pedido.itens.append(item_ped)
+    novo_pedido.historico_status.append(PedidoStatusLog(
+        status_anterior=None,
+        status_novo='Pendente',
+        administrador='Sistema',
+    ))
     db.session.commit()
     
     return jsonify({

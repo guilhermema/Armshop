@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login administrativo | ArmShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <a class="brand" href="/">ARMSHOP <span>BACK-OFFICE</span></a>
+        <h1>Acesso administrativo</h1>
+        <p>Entre com o usuário administrador para gerenciar a loja.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="notice {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        <form method="post" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Nome de usuário
+                <input name="nome_usuario" required autocomplete="username" autofocus>
+            </label>
+            <label>Senha
+                <input name="senha" type="password" required autocomplete="current-password">
+            </label>
+            <button class="button primary">Entrar</button>
+        </form>
+        <a class="back-link" href="/">Voltar à loja</a>
+    </main>
+</body>
+</html>
